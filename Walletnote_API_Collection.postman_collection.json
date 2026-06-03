@@ -1,0 +1,786 @@
+{
+	"info": {
+		"_postman_id": "a90dfb2f-7622-45e0-b6c8-bd4587c6b901",
+		"name": "Walletnote API Collection",
+		"description": "Koleksi API untuk aplikasi Walletnote (Frontend Android - Backend Laravel).\n\n### ⚙️ CARA MENGGANTI BASE URL KELUARAN NGROK:\n1. Buka Collection **'Walletnote API Collection'** di Postman.\n2. Klik tab **'Variables'** yang ada di sebelah kanan atas pengaturan koleksi.\n3. Cari variabel bernama **`base_url`**.\n4. Ganti kolom **'Current Value'** dengan URL Ngrok baru Anda (contoh: `https://xxxx.ngrok-free.app/api`).\n5. Tekan tombol **Save** (Ctrl + S).\n\n### 🔑 PANDUAN OTENTIKASI (TOKEN):\n* Setelah Anda memanggil request **Login** dengan sukses, token JWT secara otomatis disimpan di variabel `{{token}}` melalui script pengujian.\n* Semua request dilindungi (Protected) sudah dikonfigurasi menggunakan otentikasi Bearer Token `{{token}}` secara otomatis.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth (Public)",
+			"description": "Kumpulan endpoint otentikasi publik untuk registrasi dan masuk ke aplikasi. Tidak memerlukan token otentikasi.",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"description": "### 📖 TUTORIAL REGISTRASI:\n1. Masuk ke tab **Body** -> pilih opsi **raw** dan format **JSON**.\n2. Isi data pendaftaran baru (name, email, password, dan password_confirmation).\n3. Klik **Send**.\n4. Akun akan dibuat di database server.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"description": "### 📖 TUTORIAL LOGIN:\n1. Buka tab **Body** -> pilih **raw** -> **JSON**.\n2. Isi email dan password yang terdaftar.\n3. Klik **Send**.\n4. Token yang dihasilkan respons akan disimpan secara otomatis di variabel `token` (dapat dicek di tab Variables Collection).",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"jane@example.com\",\n    \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Google Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"description": "### 📖 TUTORIAL GOOGLE LOGIN:\n1. Kirim payload `id_token` yang didapatkan dari SDK Google Sign-In di Android.\n2. Jika sukses, server akan mengembalikan Bearer Token untuk otentikasi session berikutnya.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id_token\": \"GOOGLE_ID_TOKEN_HERE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/google-login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"google-login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "User Profile (Protected)",
+			"description": "Endpoint yang berhubungan dengan detail akun dan profil pengguna aktif. Membutuhkan otentikasi Bearer Token.",
+			"item": [
+				{
+					"name": "Get Profile Info",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL AMBIL DATA PROFIL:\n1. Pastikan Anda sudah login terlebih dahulu agar variabel `{{token}}` terisi.\n2. Klik **Send**.\n3. Detail profil user yang aktif akan ditampilkan.",
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL UPDATE PROFIL:\n1. Masuk ke tab **Body** -> **raw** -> **JSON**.\n2. Ubah `name` atau `email` sesuai keinginan.\n3. Klik **Send** untuk menyimpan pembaruan profil di database.",
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Jane Updated\",\n    \"email\": \"jane@example.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/update-profile",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"update-profile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL UBAH SANDI:\n1. Buka tab **Body** -> **raw** -> **JSON**.\n2. Isi password lama (`current_password`) serta password baru beserta konfirmasinya.\n3. Klik **Send**.",
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"current_password\": \"password123\",\n    \"new_password\": \"newpassword123\",\n    \"new_password_confirmation\": \"newpassword123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/change-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"change-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL LOGOUT:\n1. Kirim request ini untuk menghapus masa berlaku Bearer Token aktif Anda dari server database backend.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notes Management (Protected)",
+			"description": "Pengelolaan data Catatan Keuangan harian/bulanan (Notes). Setiap catatan memiliki anggaran (budget) dan tanggal transaksi.",
+			"item": [
+				{
+					"name": "Get All Notes",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL AMBIL SEMUA NOTES:\n1. Kirim request GET ini untuk menarik seluruh data catatan keuangan Anda dari database.",
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/notes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Note",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL MEMBUAT NOTE BARU:\n1. Buka tab **Body** -> **raw** -> **JSON**.\n2. Isi `title`, `date` (format: `dd MMM yyyy`, contoh: `03 Jun 2026`), dan `budget` (angka bulat).\n3. Klik **Send**.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Belanja Juni\",\n    \"date\": \"03 Jun 2026\",\n    \"budget\": 1000000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/notes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Note Detail",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL DETAIL NOTE:\n1. Tambahkan ID note yang ingin dicari di akhir URL (misal: `/notes/1`).\n2. Klik **Send**.",
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/notes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Note",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL UPDATE NOTE:\n1. Tentukan ID note di URL (misal: `/notes/1`).\n2. Isi Body dengan data baru yang ingin diperbarui.\n3. Klik **Send**.",
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Belanja Juni (Diperbarui)\",\n    \"date\": \"03 Jun 2026\",\n    \"budget\": 1500000\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/notes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Note",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL MENGHAPUS NOTE:\n1. Kirim request DELETE ini ke rute dengan ID Note terkait untuk menghapusnya secara permanen beserta item-item belanjaan di dalamnya.",
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/notes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notes",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Shopping Items Management (Protected)",
+			"description": "Manajemen barang belanjaan (Shopping Items) di dalam suatu daftar Note.",
+			"item": [
+				{
+					"name": "Get Items by Note",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL AMBIL BARANG BELANJA:\n1. Sertasikan parameter query `note_id` pada URL (contoh: `?note_id=1`).\n2. Klik **Send** untuk melihat list barang belanjaan di dalam note tersebut.",
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/shopping-items?note_id=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shopping-items"
+							],
+							"query": [
+								{
+									"key": "note_id",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Shopping Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL MENAMBAH BARANG BELANJA:\n1. Buka tab **Body** -> **raw** -> **JSON**.\n2. Tentukan `note_id` sebagai pemilik barang.\n3. Isi nama barang (`name`), harga (`price`), kuantitas (`qty`), dan status checked (`is_checked`: 0 untuk belum dibeli, 1 untuk sudah dibeli).\n4. Klik **Send**.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"note_id\": 1,\n    \"name\": \"Susu UHT\",\n    \"price\": 18000,\n    \"qty\": 2,\n    \"is_checked\": 0\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/shopping-items",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shopping-items"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Shopping Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL UPDATE BARANG:\n1. Tambahkan ID barang di URL (misal: `/shopping-items/1`).\n2. Isi Body dengan data pembaruan.\n3. Klik **Send**.",
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Susu UHT Cokelat\",\n    \"price\": 19000,\n    \"qty\": 3,\n    \"is_checked\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/shopping-items/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shopping-items",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Shopping Item",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL HAPUS BARANG:\n1. Kirim request DELETE ke URL dengan ID barang tertentu untuk menghapusnya dari daftar Note.",
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/shopping-items/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shopping-items",
+								"1"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Check Duplicate Item Name",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL DETEKSI DUPLIKAT BARANG:\n1. Digunakan untuk memeriksa apakah nama barang belanjaan yang ingin ditambahkan sudah terdaftar sebelumnya di dalam note yang sama.",
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"note_id\": 1,\n    \"name\": \"Susu UHT Cokelat\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/shopping-items/check-duplicate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"shopping-items",
+								"check-duplicate"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Notifications (Protected)",
+			"description": "Melihat riwayat notifikasi budget atau catatan keuangan.",
+			"item": [
+				{
+					"name": "Get Notifications List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"description": "### 📖 TUTORIAL CEK NOTIFIKASI:\n1. Kirim request ini untuk mendapatkan list log/riwayat notifikasi peringatan anggaran yang dikirim oleh sistem.",
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/notifications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"notifications"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string",
+			"description": "Ganti nilai ini dengan URL Ngrok Anda (contoh: https://xxxx.ngrok-free.app/api)"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string",
+			"description": "Token otentikasi Bearer, akan terisi otomatis setelah memanggil request Login"
+		}
+	]
+}

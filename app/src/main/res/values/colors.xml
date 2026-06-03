@@ -1,0 +1,11 @@
+<resources>
+
+    <color name="orange">#D97706</color>
+    <color name="orange_light">#F4A460</color>
+    <color name="cream">#F5F5F5</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#111111</color>
+    <color name="gray">#9E9E9E</color>
+    <color name="light_gray">#EDEDED</color>
+
+</resources>

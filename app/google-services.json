@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1042217929547",
+    "project_id": "walletnote-8c1dc",
+    "storage_bucket": "walletnote-8c1dc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1042217929547:android:3f63397a4571381440f6ce",
+        "android_client_info": {
+          "package_name": "com.example.walletnotepsas"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1042217929547-td086ahlbfemp1bspjetnriui78cok45.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.walletnotepsas",
+            "certificate_hash": "ba2eb2dd6b180dcb68ca77c134073df3f073ddb5"
+          }
+        },
+        {
+          "client_id": "1042217929547-qdkb40ak5cco37rff0cd79k8fbhp6uic.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsU4uhVbeF_WQGeMV8Bdt-TkQxlsj_LCU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1042217929547-qdkb40ak5cco37rff0cd79k8fbhp6uic.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
